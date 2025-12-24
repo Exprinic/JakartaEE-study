@@ -3,6 +3,7 @@ package com.exdemix.backend.dao.impl;
 
 import com.exdemix.backend.dao.CartItemDAO;
 import com.exdemix.backend.entity.CartItem;
+import com.exdemix.backend.entity.Product;
 import com.exdemix.backend.util.DatabaseUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -16,7 +17,7 @@ public class CartItemDAOImpl implements CartItemDAO {
     @Override
     public List<CartItem> findByUserId(Long userId) {
         List<CartItem> cartItems = new ArrayList<>();
-        String sql = "SELECT * FROM cart_items WHERE user_id = ?";
+        String sql = "SELECT cart_items.product_id,cart_items.quantity,products.name,products.price,products.image_url FROM cart_items,products WHERE user_id = ? AND cart_items.product_id = products.id";
         
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -26,10 +27,11 @@ public class CartItemDAOImpl implements CartItemDAO {
             
             while (rs.next()) {
                 CartItem item = CartItem.builder()
-                    .id(rs.getLong("id"))
-                    .userId(rs.getLong("user_id"))
+                    .name(rs.getString("name"))
                     .productId(rs.getLong("product_id"))
                     .quantity(rs.getInt("quantity"))
+                    .price(rs.getDouble("price"))
+                    .imageUrl(rs.getString("image_url"))
                     .build();
                 
                 cartItems.add(item);
@@ -42,7 +44,7 @@ public class CartItemDAOImpl implements CartItemDAO {
     
     @Override
     public CartItem findByUserIdAndProductId(Long userId, Long productId) {
-        String sql = "SELECT * FROM cart_items WHERE user_id = ? AND product_id = ?";
+        String sql = "SELECT cart_items.product_id,cart_items.quantity,products.name,products.price,products.image_url FROM cart_items,products WHERE user_id = ? AND product_id = ? AND cart_items.product_id = products.id";
         
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -53,10 +55,11 @@ public class CartItemDAOImpl implements CartItemDAO {
             
             if (rs.next()) {
                 return CartItem.builder()
-                    .id(rs.getLong("id"))
-                    .userId(rs.getLong("user_id"))
+                    .name(rs.getString("name"))
                     .productId(rs.getLong("product_id"))
                     .quantity(rs.getInt("quantity"))
+                    .price(rs.getDouble("price"))
+                    .imageUrl(rs.getString("image_url"))
                     .build();
             }
         } catch (SQLException e) {
@@ -66,22 +69,22 @@ public class CartItemDAOImpl implements CartItemDAO {
     }
     
     @Override
-    public void save(CartItem cartItem) {
+    public void save(CartItem cartItem, Long userId) {
         String sql = "INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?)";
         
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setLong(1, cartItem.getUserId());
+            stmt.setLong(1, userId);
             stmt.setLong(2, cartItem.getProductId());
             stmt.setInt(3, cartItem.getQuantity());
-            
+
             stmt.executeUpdate();
         } catch (SQLException e) {
             log.error("Error saving cart item: {}", cartItem, e);
         }
     }
-    
+
     @Override
     public void updateQuantity(Long userId, Long productId, Integer quantity) {
         String sql = "UPDATE cart_items SET quantity = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND product_id = ?";

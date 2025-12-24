@@ -6,9 +6,9 @@ import lombok.Data;
 @Data
 @Builder
 public class CartItem {
-    private Long id;
-    private Long userId;
-    private String sessionId;
+    private String name;
     private Long productId;
     private Integer quantity;
+    private Double price;
+    private String imageUrl;
 }

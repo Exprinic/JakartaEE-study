@@ -13,48 +13,43 @@ import com.exdemix.backend.service.CartService;
 
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class CartServiceImpl implements CartService {
-    private CartItemDAO cartItemDAO = new CartItemDAOImpl();
-    private ProductDAO productDAO = new ProductDAOImpl();
+    private final CartItemDAO cartItemDAO = new CartItemDAOImpl();
+    private final ProductDAO productDAO = new ProductDAOImpl();
     
     @Override
-    public Cart addToCart(AddToCartDTO dto) {
+    public void addToCart(AddToCartDTO dto, Long userId) {
         // 检查商品是否已存在于购物车
-        CartItem existingItem = cartItemDAO.findByUserIdAndProductId(dto.getUserId(), dto.getProductId());
+        CartItem existingItem = cartItemDAO.findByUserIdAndProductId(userId, dto.getProductId());
         
         if (existingItem != null) {
             // 商品已存在，更新数量
-            cartItemDAO.updateQuantity(dto.getUserId(), dto.getProductId(), existingItem.getQuantity() + 1);
+            cartItemDAO.updateQuantity(userId, dto.getProductId(), existingItem.getQuantity() + 1);
         } else {
+            Product product = productDAO.getProductByProductId(dto.getProductId());
             // 添加新商品
             CartItem newItem = CartItem.builder()
-                .userId(dto.getUserId())
+                .name(product.getName())
                 .productId(dto.getProductId())
                 .quantity(1)
+                .price(product.getPrice())
+                .imageUrl(product.getImageUrl())
                 .build();
-            cartItemDAO.save(newItem);
+            cartItemDAO.save(newItem, userId);
         }
-        
-        return getCart(dto.getUserId());
     }
     
     @Override
     public Cart getCart(Long userId) {
         List<CartItem> cartItems = cartItemDAO.findByUserId(userId);
-        
         // 获取商品详细信息并计算总价
         double totalPrice = 0.0;
         int totalAmount = 0;
         
         for (CartItem item : cartItems) {
-            Product product = productDAO.getAllProducts().stream()
-                .filter(p -> p.getId().equals(item.getProductId()))
-                .findFirst()
-                .orElse(null);
-            
+            Product product = productDAO.getProductByProductId(item.getProductId());
             if (product != null) {
                 totalPrice += product.getPrice() * item.getQuantity();
             }

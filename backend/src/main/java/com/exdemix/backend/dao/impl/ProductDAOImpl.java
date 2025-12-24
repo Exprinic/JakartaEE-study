@@ -4,13 +4,14 @@ package com.exdemix.backend.dao.impl;
 import com.exdemix.backend.dao.ProductDAO;
 import com.exdemix.backend.entity.Product;
 import com.exdemix.backend.util.DatabaseUtil;
+import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class ProductDAOImpl implements ProductDAO {
-    
     @Override
     public List<Product> getAllProducts() {
         List<Product> products = new ArrayList<>();
@@ -33,24 +34,24 @@ public class ProductDAOImpl implements ProductDAO {
                 products.add(product);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error fetching all products: {}", e.getMessage());
         }
         return products;
     }
     
     @Override
-    public List<Product> getProductsByCategory(String category) {
-        List<Product> products = new ArrayList<>();
-        String sql = "SELECT * FROM products WHERE category = ?";
-        
+    public Product getProductByProductId(Long productId) {
+        Product product = null;
+        String sql = "SELECT * FROM products WHERE id = ?";
+
         try (Connection conn = DatabaseUtil.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setString(1, category);
+
+            stmt.setLong(1, productId);
             ResultSet rs = stmt.executeQuery();
-            
-            while (rs.next()) {
-                Product product = Product.builder()
+
+            if (rs.next()) {
+                product = Product.builder()
                     .id(rs.getLong("id"))
                     .name(rs.getString("name"))
                     .price(rs.getDouble("price"))
@@ -58,12 +59,10 @@ public class ProductDAOImpl implements ProductDAO {
                     .category(rs.getString("category"))
                     .imageUrl(rs.getString("image_url"))
                     .build();
-                
-                products.add(product);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            log.error("Error fetching product by id {}: {}", productId, e.getMessage());
         }
-        return products;
+        return product;
     }
 }

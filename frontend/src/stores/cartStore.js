@@ -11,8 +11,7 @@ export const cartStore = defineStore(
         const useUserStore = userStore()
         let syncInterval = null
 
-
-        function startSyncInterval(){
+        function startSyncInterval() {
             if (syncInterval) {
                 clearInterval(syncInterval);
             }
@@ -21,8 +20,9 @@ export const cartStore = defineStore(
                 if (useUserStore.isLogin) {
                     syncCart().then(r => console.log(r));
                 }
-            }, 30000); // 30秒
+            }, 60000);
         }
+
         function stopSyncInterval() {
             if (syncInterval) {
                 clearInterval(syncInterval);
@@ -30,26 +30,24 @@ export const cartStore = defineStore(
             }
         }
 
-        
-        async function loadCart(){
-            if(useUserStore.isLogin){
-                try {
-                    const response = await cartAPI.getCart()
-                    cart.value = response.cartItemList || [];
-                    localStorage.setItem('cart', JSON.stringify(cart.value));
-                    console.log("Cart loaded:", cart.value);
-                }catch (error){
-                    console.error('Failed to load cart from server:', error);
-                    // 不在登录检查失败时显示错误
-                    if (error.message !== 'Unauthorized' &&
-                        error.message !== '请先登录' &&
-                        !error.message.includes('401')) {
-                        const useNotificationStore = notificationStore();
-                        useNotificationStore.addNotification({
-                            type: 'error',
-                            message: '加载购物车失败: ' + error.message
-                        });
-                    }
+
+        async function loadCart() {
+            try {
+                const response = await cartAPI.getCart()
+                cart.value = response.cartItemList || [];
+                localStorage.setItem('cart', JSON.stringify(cart.value));
+                console.log("Cart loaded:", cart.value);
+            } catch (error) {
+                console.error('Failed to load cart from server:', error);
+                // 不在登录检查失败时显示错误
+                if (error.message !== 'Unauthorized' &&
+                    error.message !== '请先登录' &&
+                    !error.message.includes('401')) {
+                    const useNotificationStore = notificationStore();
+                    useNotificationStore.addNotification({
+                        type: 'error',
+                        message: '加载购物车失败: ' + error.message
+                    });
                 }
             }
         }
@@ -92,7 +90,13 @@ export const cartStore = defineStore(
                 if (existingItem) {
                     existingItem.quantity++;
                 } else {
-                    cart.value.push({...product, quantity: 1});
+                    cart.value.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        imageUrl: product.imageUrl,
+                        quantity: 1
+                    });
                 }
                 localStorage.setItem('cart', JSON.stringify(cart.value));
 
@@ -153,6 +157,11 @@ export const cartStore = defineStore(
             return cart.value.reduce((sum, item) => sum + (item.price * item.quantity), 0);
         });
 
+        // 修改：添加商品数量计算
+        const totalItems = computed(() => {
+            return cart.value.reduce((sum, item) => sum + item.quantity, 0);
+        });
+
         // 更新商品数量
         async function updateItemQuantity(productId, quantity) {
             if (useUserStore.isLogin) {
@@ -194,6 +203,7 @@ export const cartStore = defineStore(
             addToCart,
             removeFromCart,
             totalPrice,
+            totalItems,
             getCart,
             updateItemQuantity,
             clearCart,

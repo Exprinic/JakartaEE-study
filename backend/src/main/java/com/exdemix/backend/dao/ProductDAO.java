@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ProductDAO {
     List<Product> getAllProducts();
-    List<Product> getProductsByCategory(String category);
+    Product getProductByProductId(Long productId);
 }

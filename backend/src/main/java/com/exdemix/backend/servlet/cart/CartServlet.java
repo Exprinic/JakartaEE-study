@@ -51,9 +51,8 @@ public class CartServlet extends HttpServlet {
             }
             log.info("Adding to cart - UserId: {}, ProductId: {}", userId, dto.getProductId());
 
-            dto.setUserId(userId);
-            Cart cart = cartService.addToCart(dto);
-
+            cartService.addToCart(dto, userId);
+            Cart cart = cartService.getCart(userId);
             JsonUtil.writeSuccess(resp, cart, "Product added to cart successfully");
         } catch (IOException e) {
             log.error("Error adding to cart: {}", e.getMessage());

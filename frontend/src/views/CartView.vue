@@ -1,23 +1,22 @@
 <template>
   <div class="cart-container">
-    <h2>购物车</h2>
+    <h2>购物车({{ totalItems }})</h2>
     <div v-if="cartItems.length > 0">
       <div v-for="item in cartItems" :key="item.productId || item.id" class="cart-item">
         <div class="item-info">
-          <span class="item-name">{{ getProductName(item.productId || item.id) }}</span>
-          <span class="item-price">¥{{ getProductPrice(item.productId || item.id) }}</span>
+          <span class="item-name">{{ getItemName(item) }}</span>
+          <span class="item-price">¥{{ getItemPrice(item) }}</span>
         </div>
         <div class="quantity-control">
-          <input
-            v-model.number="item.quantity"
-            type="number"
-            min="1"
-            @change="updateItemQuantity(item.productId || item.id, item.quantity)">
+          <button @click="decreaseQuantity(item.productId || item.id, item.quantity)" class="quantity-btn">-</button>
+          <span class="quantity-display">{{ item.quantity }}</span>
+          <button @click="increaseQuantity(item.productId || item.id, item.quantity)" class="quantity-btn">+</button>
         </div>
         <button @click="removeFromCart(item.productId || item.id)" class="remove-btn">删除</button>
       </div>
       <div class="cart-summary">
         <div class="total-price">总价: ¥{{ totalPrice }}</div>
+        <div class="total-items">商品总数: {{ totalItems }}</div>
         <div class="action-buttons">
           <button @click="clearCart" class="clear-btn">清空购物车</button>
           <button @click="checkout" class="checkout-btn">结算</button>
@@ -43,6 +42,7 @@ const useCartStore = cartStore();
 const useUserStore = userStore();
 const cartItems = computed(() => useCartStore.cart);
 const totalPrice = computed(() => useCartStore.totalPrice);
+const totalItems = computed(() => useCartStore.totalItems);
 
 // 从 store 中解构方法
 const {
@@ -55,14 +55,47 @@ const {
 } = useCartStore;
 
 
-const getProductName = (productId) => {
-  const product = useProductStore.products.find(p => p.id === productId);
-  return product ? product.name : `商品${productId}`;
+// 修改：优化商品信息获取逻辑
+const getItemName = (item) => {
+  // 优先使用item中已有的商品信息
+  if (item.name) {
+    return item.name;
+  }
+
+  // 如果item中没有商品信息，则从product store中获取
+  const product = useProductStore.products.find(p => p.id === (item.productId || item.id));
+  return product ? product.name : `商品${item.productId || item.id}`;
 };
 
-const getProductPrice = (productId) => {
-  const product = useProductStore.products.find(p => p.id === productId);
+const getItemPrice = (item) => {
+  // 优先使用item中已有的商品价格
+  if (item.price !== undefined) {
+    return item.price;
+  }
+
+  // 如果item中没有商品价格，则从product store中获取
+  const product = useProductStore.products.find(p => p.id === (item.productId || item.id));
   return product ? product.price : 0;
+};
+
+
+// 修改：增加商品数量
+const increaseQuantity = async (productId, currentQuantity) => {
+  const newQuantity = currentQuantity + 1;
+  await updateItemQuantity(productId, newQuantity);
+};
+
+// 修改：减少商品数量
+const decreaseQuantity = async (productId, currentQuantity) => {
+  if (currentQuantity > 1) {
+    const newQuantity = currentQuantity - 1;
+    await updateItemQuantity(productId, newQuantity);
+  } else {
+    // 如果数量为1，询问是否删除商品
+    if (confirm('数量为1，是否从购物车中删除该商品？')) {
+      await removeFromCart(productId);
+    }
+  }
 };
 
 const checkout = async () => {
@@ -96,7 +129,7 @@ const checkout = async () => {
       });
 
       // 清空本地购物车
-      useCartStore.clearCart();
+      await useCartStore.clearCart();
 
       // 可以重定向到订单确认页面
       // await router.push('/order-confirmation');
@@ -174,6 +207,8 @@ onUnmounted(() => {
 .quantity-control {
   flex: 0 0 100px;
   margin: 0 20px;
+  display: flex;
+  align-items: center;
 }
 
 .quantity-control input {

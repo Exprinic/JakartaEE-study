@@ -44,10 +44,6 @@ public class CheckoutServlet extends HttpServlet {
                 return;
             }
 
-            // 这里可以实现实际的结算逻辑
-            // 例如：创建订单、清空购物车等
-            
-            // 清空购物车（结算后）
             cartService.clearCart(userId);
 
             JsonUtil.writeSuccess(resp, cart, "Checkout successful");

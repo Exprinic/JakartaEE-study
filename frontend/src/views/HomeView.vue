@@ -11,10 +11,7 @@ const {products} = storeToRefs(useProductStore)
 const {isLogin} = storeToRefs(userStore())
 
 onMounted(() => {
-  console.log(isLogin.value)
-  if (isLogin.value) {
     useProductStore.getProducts()
-  }
 })
 
 // 修改 handleClick 函数，接收 product 参数
@@ -22,13 +19,16 @@ const handleClick = (product) => {
   console.log('add to cart')
   const useCartStore = cartStore();
   useCartStore.addToCart({
-    id: product.id
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    imageUrl: product.imageUrl
   });
 }
 </script>
 
 <template>
-  <div v-if="isLogin" class="content-container">
+  <div class="content-container">
     <div class="products-container">
       <div v-for="product in products" :key="product.id" class="product-container">
         <div class="product-image-container">

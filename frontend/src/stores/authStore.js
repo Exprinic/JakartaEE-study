@@ -46,6 +46,7 @@ export const authStore = defineStore(
                 useUserStore.setUser(null)
                 localStorage.removeItem('user')
                 localStorage.removeItem('cart')
+                localStorage.removeItem('products')
 
                 const useNotificationStore = notificationStore()
                 useNotificationStore.addNotification({
