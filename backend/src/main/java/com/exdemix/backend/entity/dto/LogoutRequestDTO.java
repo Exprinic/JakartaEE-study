@@ -1,15 +1,19 @@
 package com.exdemix.backend.entity.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
+import lombok.*;
+import lombok.extern.jackson.Jacksonized;
 
-@Data
+
 @Builder
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
+//@Value
+//@Jacksonized
 public class LogoutRequestDTO {
-    private String username;
-    private String browserInfo;
+    @NotBlank
+    String username;
+    @NotBlank
+    String browserInfo;
 }

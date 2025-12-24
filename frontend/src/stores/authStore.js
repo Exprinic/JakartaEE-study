@@ -45,10 +45,11 @@ export const authStore = defineStore(
                 const useUserStore = userStore()
                 useUserStore.setUser(null)
                 localStorage.removeItem('user')
+                localStorage.removeItem('cart')
 
                 const useNotificationStore = notificationStore()
                 useNotificationStore.addNotification({
-                    message: response.message || 'Logout successful',
+                    message: response.message,
                     type: 'success',
                 })
                 await router.push('/')

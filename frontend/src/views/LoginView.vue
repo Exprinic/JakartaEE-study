@@ -1,7 +1,12 @@
 <script setup>
-import {reactive} from "vue";
+import {onMounted, reactive} from "vue";
 import {authStore} from "../stores/authStore.js";
 import {notificationStore} from "../stores/notificationStore.js";
+import {userStore} from "../stores/userStore.js";
+import {storeToRefs} from "pinia";
+import {router} from "../router/index.js";
+const useUserStore = userStore()
+const {isLogin} = storeToRefs(useUserStore)
 
 const form = reactive({
   username:'',
@@ -21,6 +26,13 @@ const handleSubmit = async() => {
   console.log(form)
   await useAuthStore.login(form)
 }
+
+onMounted(async () => {
+  if(isLogin.value){
+    await router.push({name:'home'})
+  }
+})
+
 </script>
 <template>
   <div class="login-container">

@@ -13,6 +13,11 @@ export const router = createRouter({
             path:'/login',
             name:'login',
             component: () => import('../views/LoginView.vue')
+        },
+        {
+            path:'/cart',
+            name:'cart',
+            component: () => import('../views/CartView.vue')
         }
     ]
 })

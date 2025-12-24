@@ -126,4 +126,5 @@ const getIconClass = (type) => {
 .notification-fade-move {
   transition: transform 0.4s ease;
 }
+
 </style>

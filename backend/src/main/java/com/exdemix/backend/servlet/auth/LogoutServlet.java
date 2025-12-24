@@ -1,8 +1,12 @@
-package com.exdemix.backend.servlet;
+package com.exdemix.backend.servlet.auth;
 
 import com.exdemix.backend.entity.dto.LogoutRequestDTO;
 import com.exdemix.backend.entity.vo.LogoutResponseVO;
+import com.exdemix.backend.listener.OnlineUserListener;
+import com.exdemix.backend.service.AuthService;
+import com.exdemix.backend.service.impl.AuthServiceImpl;
 import com.exdemix.backend.util.JsonUtil;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -16,6 +20,11 @@ import java.io.IOException;
 @Slf4j
 @WebServlet("/api/auth/logout")
 public class LogoutServlet extends HttpServlet {
+    private AuthService authService;
+    @Override
+    public void init() {
+        authService = new AuthServiceImpl();
+    }
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
@@ -23,12 +32,12 @@ public class LogoutServlet extends HttpServlet {
 
             log.info("Logout request received for user: {}", logoutRequestDTO.getUsername());
 
-            LogoutResponseVO logoutResponseVO = LogoutResponseVO.builder()
-                    .message("Logout successful")
-                    .build();
+            //TODO: service
+            LogoutResponseVO logoutResponseVO = authService.logout(logoutRequestDTO);
 
             HttpSession session = req.getSession(false);
             if (session != null) {
+                OnlineUserListener.userLoggedOut(session.getId());
                 session.invalidate();
             }
             JsonUtil.writeSuccess(resp, logoutResponseVO, "Logout successful");

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/backend/src/main/java/com/exdemix/backend/dao/impl/CartItemDAOImpl.java" value="0a74aad3-9c82-4a7e-af81-dbf5fb1e2a4b" />
+    <file url="file://$PROJECT_DIR$/backend/src/main/java/com/exdemix/backend/dao/impl/UserDAOImpl.java" value="0a74aad3-9c82-4a7e-af81-dbf5fb1e2a4b" />
+    <file url="file://$PROJECT_DIR$/database.sql" value="0a74aad3-9c82-4a7e-af81-dbf5fb1e2a4b" />
+  </component>
+</project>

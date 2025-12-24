@@ -2,15 +2,17 @@ import axios from 'axios'
 
 const apiClient = axios.create({
     baseURL: '/api',
-    timeout:10000,
-    headers:{
-        'Content-Type':'application/json'
+    timeout: 10000,
+    headers: {
+        'Content-Type': 'application/json'
     },
-    withCredentials:true
+    withCredentials: true
 })
 
 apiClient.interceptors.request.use(
     config => {
+        // 确保请求头中包含必要的认证信息
+        config.withCredentials = true;
         return config
     },
     error => {
@@ -20,18 +22,20 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
     response => {
-        const res  =response.data
-        if(res.code===200){
+        const res = response.data
+        if (res.code === 200) {
             return res.data
         }
         return Promise.reject(res.message)
     },
     error => {
-        // 增强错误处理
         if (error.response) {
             // 服务器返回了错误状态码
             if (error.response.status === 401) {
-                // 处理未授权错误
+                console.log('Unauthorized access, redirecting to login...');
+                localStorage.removeItem('user')
+                localStorage.removeItem('cart')
+                // 可以在这里添加重定向逻辑
             }
             return Promise.reject(error)
         } else if (error.request) {

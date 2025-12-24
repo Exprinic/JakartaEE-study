@@ -1,0 +1,16 @@
+// src/main/java/com/exdemix/backend/dao/CartItemDAO.java
+package com.exdemix.backend.dao;
+
+import com.exdemix.backend.entity.CartItem;
+
+import java.util.List;
+
+public interface CartItemDAO {
+    List<CartItem> findByUserId(Long userId);
+    CartItem findByUserIdAndProductId(Long userId, Long productId);
+    void save(CartItem cartItem);
+    void updateQuantity(Long userId, Long productId, Integer quantity);
+    void deleteByUserIdAndProductId(Long userId, Long productId);
+    void deleteByUserId(Long userId);
+    void clearCart(Long userId);
+}
