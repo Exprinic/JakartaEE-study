@@ -9,13 +9,22 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
+/**
+ * session存活时间过滤器
+ */
 @WebFilter("/api/*")
 public class SessionKeepAliveFilter implements Filter {
 
+    /**
+     * 初始化过滤器
+     */
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
     }
 
+    /**
+     * 过滤请求
+     */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response,
                          FilterChain chain) throws IOException, ServletException {
@@ -36,6 +45,9 @@ public class SessionKeepAliveFilter implements Filter {
         chain.doFilter(request, response);
     }
 
+    /**
+     * 销毁过滤器
+     */
     @Override
     public void destroy() {
     }

@@ -3,7 +3,9 @@ package com.exdemix.backend.servlet.cart;
 import com.exdemix.backend.entity.Cart;
 import com.exdemix.backend.entity.dto.AddToCartDTO;
 import com.exdemix.backend.service.CartService;
+import com.exdemix.backend.service.UserService;
 import com.exdemix.backend.service.impl.CartServiceImpl;
+import com.exdemix.backend.service.impl.UserServiceImpl;
 import com.exdemix.backend.util.JsonUtil;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -15,16 +17,37 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.util.Map;
 
+/**
+ * 购物车控制器
+ */
 @Slf4j
 @WebServlet("/api/cart/*")
 public class CartServlet extends HttpServlet {
+    /**
+     * 购物车服务
+     */
     private CartService cartService;
+    /**
+     * 用户服务
+     */
+    private UserService userService;
 
+    /**
+     * 购物车控制器初始化
+     */
     @Override
     public void init() {
         cartService = new CartServiceImpl();
+        userService = new UserServiceImpl();
     }
 
+    /**
+     * 添加商品到购物车
+     * @param req 请求
+     * @param resp 响应
+     * @throws IOException 抛出IO异常
+     */
+    @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
             HttpSession session = req.getSession(false);
@@ -45,8 +68,7 @@ public class CartServlet extends HttpServlet {
             if (userId == null) {
                 // 尝试从用户名获取用户ID
                 String username = (String) session.getAttribute("username");
-                // 这里应该从数据库查询用户ID，暂时使用默认值
-                userId = 1L;
+                userId = userService.findByUsername(username).getUserId();
                 session.setAttribute("userId", userId);
             }
             log.info("Adding to cart - UserId: {}, ProductId: {}", userId, dto.getProductId());
@@ -60,6 +82,12 @@ public class CartServlet extends HttpServlet {
         }
     }
 
+    /**
+     * 获取购物车
+     * @param req 请求
+     * @param resp 响应
+     * @throws IOException 抛出IO异常
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
@@ -76,7 +104,7 @@ public class CartServlet extends HttpServlet {
             if (userId == null) {
                 // 尝试从用户名获取用户ID
                 String username = (String) session.getAttribute("username");
-                userId = 1L; // 临时处理
+                userId = userService.findByUsername(username).getUserId();
                 session.setAttribute("userId", userId);
             }
 
@@ -90,6 +118,12 @@ public class CartServlet extends HttpServlet {
         }
     }
 
+    /**
+     * 更新购物车商品数量
+     * @param req 请求
+     * @param resp 响应
+     * @throws IOException 抛出IO
+     */
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
@@ -108,7 +142,12 @@ public class CartServlet extends HttpServlet {
             }
 
             Long productId = Long.valueOf(pathInfo.substring(1));
-            Map<String, Object> requestBody = (Map<String, Object>) JsonUtil.readJson(req, Map.class);
+            @SuppressWarnings("unchecked")
+            Map<String, Object> requestBody = JsonUtil.readJson(req, Map.class);
+            if (requestBody == null) {
+                JsonUtil.writeError(resp, 400, "请求数据无效");
+                return;
+            }
             Integer quantity = (Integer) requestBody.get("quantity");
 
             if (quantity == null || quantity < 1) {
@@ -135,7 +174,12 @@ public class CartServlet extends HttpServlet {
         }
     }
 
-
+    /**
+     * 删除购物车商品
+     * @param req 请求
+     * @param resp 响应
+     * @throws IOException 抛出IO异常
+     */
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
@@ -159,7 +203,7 @@ public class CartServlet extends HttpServlet {
                 session.setAttribute("userId", userId);
             }
 
-            if (pathInfo.equals("/clear")) {
+            if ("/clear".equals(pathInfo)) {
                 // 清空购物车
                 log.info("清空购物车 - UserId: {}", userId);
                 cartService.clearCart(userId);
@@ -181,7 +225,12 @@ public class CartServlet extends HttpServlet {
         }
     }
 
-    // 添加请求日志记录
+    /**
+     * 记录请求信息
+     * @param req 请求
+     * @param session 会话
+     * @param method 方法
+     */
     private void logRequestInfo(HttpServletRequest req, HttpSession session, String method) {
         StringBuilder logMsg = new StringBuilder();
         logMsg.append(method).append(" - ");

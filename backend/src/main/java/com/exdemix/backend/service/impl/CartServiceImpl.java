@@ -15,10 +15,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 购物车服务实现
+ */
 public class CartServiceImpl implements CartService {
+    /**
+     * 购物车项数据访问对象
+     */
     private final CartItemDAO cartItemDAO = new CartItemDAOImpl();
+    /**
+     * 商品数据访问对象
+     */
     private final ProductDAO productDAO = new ProductDAOImpl();
-    
+
+    /**
+     * 添加商品到购物车
+     * @param dto 添加商品信息请求DTO
+     * @param userId 用户ID
+     */
     @Override
     public void addToCart(AddToCartDTO dto, Long userId) {
         // 检查商品是否已存在于购物车
@@ -40,7 +54,12 @@ public class CartServiceImpl implements CartService {
             cartItemDAO.save(newItem, userId);
         }
     }
-    
+
+    /**
+     * 获取购物车
+     * @param userId 用户ID
+     * @return 购物车
+     */
     @Override
     public Cart getCart(Long userId) {
         List<CartItem> cartItems = cartItemDAO.findByUserId(userId);
@@ -63,18 +82,35 @@ public class CartServiceImpl implements CartService {
             .totalPrice(totalPrice)
             .build();
     }
-    
+
+    /**
+     * 清理购物车
+     * @param userId 用户ID
+     */
     @Override
     public void clearCart(Long userId) {
         cartItemDAO.clearCart(userId);
     }
-    
+
+    /**
+     * 删除购物车项
+     * @param userId 用户ID
+     * @param productId 商品ID
+     * @return 购物车
+     */
     @Override
     public Cart removeItem(Long userId, Long productId) {
         cartItemDAO.deleteByUserIdAndProductId(userId, productId);
         return getCart(userId);
     }
-    
+
+    /**
+     * 更新购物车项数量
+     * @param userId 用户ID
+     * @param productId 商品ID
+     * @param quantity 数量
+     * @return 购物车
+     */
     @Override
     public Cart updateItemQuantity(Long userId, Long productId, Integer quantity) {
         if (quantity > 0) {

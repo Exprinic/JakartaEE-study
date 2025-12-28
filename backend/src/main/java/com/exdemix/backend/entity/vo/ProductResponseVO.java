@@ -3,6 +3,9 @@ package com.exdemix.backend.entity.vo;
 import lombok.Builder;
 import lombok.Data;
 
+/**
+ * 商品响应数据
+ */
 @Data
 @Builder
 public class ProductResponseVO {

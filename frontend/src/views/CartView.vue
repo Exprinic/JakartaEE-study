@@ -44,7 +44,6 @@ const cartItems = computed(() => useCartStore.cart);
 const totalPrice = computed(() => useCartStore.totalPrice);
 const totalItems = computed(() => useCartStore.totalItems);
 
-// 从 store 中解构方法
 const {
   removeFromCart,
   updateItemQuantity,
@@ -55,14 +54,11 @@ const {
 } = useCartStore;
 
 
-// 修改：优化商品信息获取逻辑
 const getItemName = (item) => {
-  // 优先使用item中已有的商品信息
   if (item.name) {
     return item.name;
   }
 
-  // 如果item中没有商品信息，则从product store中获取
   const product = useProductStore.products.find(p => p.id === (item.productId || item.id));
   return product ? product.name : `商品${item.productId || item.id}`;
 };
@@ -79,13 +75,11 @@ const getItemPrice = (item) => {
 };
 
 
-// 修改：增加商品数量
 const increaseQuantity = async (productId, currentQuantity) => {
   const newQuantity = currentQuantity + 1;
   await updateItemQuantity(productId, newQuantity);
 };
 
-// 修改：减少商品数量
 const decreaseQuantity = async (productId, currentQuantity) => {
   if (currentQuantity > 1) {
     const newQuantity = currentQuantity - 1;

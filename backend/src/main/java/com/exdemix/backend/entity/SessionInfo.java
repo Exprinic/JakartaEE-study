@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import javax.swing.*;
 
+/**
+ * session  信息实体类
+ */
 @Data
 @Builder
 @NoArgsConstructor

@@ -14,16 +14,31 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
+/**
+ * 商品控制器
+ */
 @Slf4j
 @WebServlet("/api/products")
 public class AllProductsServlet extends HttpServlet {
+    /**
+     * 商品服务
+     */
     private ProductService productService;
 
+    /**
+     * 初始化
+     */
     @Override
     public void init() {
         productService = new ProductServiceImpl();
     }
 
+    /**
+     * 获取所有商品
+     * @param req 请求
+     * @param res 响应
+     * @throws IOException I/O错误
+     */
     @Override
     public void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         try {

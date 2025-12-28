@@ -14,7 +14,7 @@ import {onMounted, onUnmounted} from "vue";
 import {onlineUserStore} from "../../stores/onlineUserStore.js";
 import {cartStore} from "../../stores/cartStore.js";
 const useCartStore = cartStore();
-const { cartTotalItems } = storeToRefs(useCartStore);
+const { totalItems } = storeToRefs(useCartStore);
 //logout
 const useAuthStore = authStore()
 const handleLogout = async () => {
@@ -23,7 +23,12 @@ const handleLogout = async () => {
 
 // 在线用户
 const useOnlineUserStore = onlineUserStore();
-const { onlineUserCount } = storeToRefs(useOnlineUserStore);
+const {
+  onlineUserCount,
+    activeSessionCount,
+    loggedInSessionCount,
+    guestSessionCount
+} = storeToRefs(useOnlineUserStore);
 
 onMounted(() => {
   // 初始化时获取一次在线用户数据
@@ -47,7 +52,7 @@ onUnmounted(() => {
       <div class="nav-container">
         <router-link to="/cart" class="cart-link">
           购物车
-          <span v-if="cartTotalItems > 0" class="cart-item-count">{{ cartTotalItems }}</span>
+          <span v-if="totalItems > 0" class="cart-item-count">{{ totalItems }}</span>
         </router-link>
       </div>
       <div class="online-users-container" title="活跃会话：{{ activeSessionCount }}
@@ -101,10 +106,9 @@ onUnmounted(() => {
 }
 
 .cart-link {
-  position: relative; /* 为购物车数量定位 */
+  position: relative;
 }
 
-/* 修改：购物车商品数量样式 */
 .cart-item-count {
   position: absolute;
   top: -8px;
@@ -135,7 +139,7 @@ onUnmounted(() => {
 
 .have-login-container {
   justify-content: space-evenly;
-  min-width: 200px; /* 减小最小宽度 */
+  min-width: 200px;
 }
 
 .lock-container,

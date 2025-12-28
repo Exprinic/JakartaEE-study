@@ -12,9 +12,18 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * 在线用户控制器
+ */
 @WebServlet("/api/online-users")
 public class OnlineUserServlet extends HttpServlet {
-    
+
+    /**
+     * 获取在线用户数据
+     * @param req 请求
+     * @param resp 响应
+     * @throws IOException I/O异常
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {

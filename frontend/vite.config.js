@@ -19,14 +19,12 @@ export default defineConfig({
                 rewrite: (path) => path.replace(/^\/api/, '/api'),
                 configure: (proxy, options) => {
                     proxy.on('proxyReq', (proxyReq, req, res) => {
-                        // 确保Cookie头被正确传递
                         if (req.headers.cookie) {
                             proxyReq.setHeader('Cookie', req.headers.cookie);
                         }
                     });
 
                     proxy.on('proxyRes', (proxyRes, req, res) => {
-                            // 允许前端访问Set-Cookie头
                             const exposeHeaders = proxyRes.headers['access-control-expose-headers'] || '';
                             if (!exposeHeaders.includes('Set-Cookie')) {
                                 proxyRes.headers['access-control-expose-headers'] =

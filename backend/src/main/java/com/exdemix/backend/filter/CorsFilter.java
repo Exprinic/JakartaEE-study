@@ -18,7 +18,14 @@ public class CorsFilter implements Filter {
     public void init(FilterConfig filterConfig) {
     }
 
-    // src/main/java/com/exdemix/backend/filter/CorsFilter.java
+    /**
+     *  跨域请求处理
+     * @param request 请求
+     * @param response 响应
+     * @param chain 过滤器链
+     * @throws IOException IO异常
+     * @throws ServletException Servlet异常
+     */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response,
                          FilterChain chain) throws IOException, ServletException {
@@ -53,6 +60,9 @@ public class CorsFilter implements Filter {
     }
 
 
+    /**
+     * 销毁过滤器
+     */
     @Override
     public void destroy() {
     }

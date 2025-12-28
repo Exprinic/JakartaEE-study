@@ -17,15 +17,31 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
+/**
+ * 登录控制器
+ */
 @Slf4j
 @WebServlet("/api/auth/login")
 public class LoginServlet extends HttpServlet {
+    /**
+     * 认证服务
+     */
     private AuthService authService;
+
+    /**
+     * 登录控制器初始化
+     */
     @Override
     public void init() {
         authService = new AuthServiceImpl();
     }
 
+    /**
+     * Post登录
+     * @param req 请求
+     * @param resp 响应
+     * @throws IOException 响应写入异常
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {

@@ -13,11 +13,23 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * 在线用户监听器
+ */
 @WebListener
 public class OnlineUserListener implements HttpSessionListener {
+    /**
+     * 在线用户计数器
+     */
     private static final AtomicInteger onlineUserCount = new AtomicInteger(0);
+    /**
+     * 激活的会话
+     */
     private static final Map<String, SessionInfo> activeSessions = new ConcurrentHashMap<>();
 
+    /**
+     * 会话创建时调用
+     */
     @Override
     public void sessionCreated(HttpSessionEvent se) {
         HttpSession session = se.getSession();
@@ -28,6 +40,10 @@ public class OnlineUserListener implements HttpSessionListener {
                 " Total sessions: " + activeSessions.size());
     }
 
+    /**
+     * 会话销毁时调用
+     * @param se 会话事件
+     */
     @Override
     public void sessionDestroyed(HttpSessionEvent se) {
         HttpSession session = se.getSession();
@@ -52,6 +68,12 @@ public class OnlineUserListener implements HttpSessionListener {
         activeSessions.remove(sessionId);
     }
 
+    /**
+     * 用户登录时调用
+     * @param sessionId sessionId
+     * @param username 用户名
+     * @param userId 用户ID
+     */
     public static void userLoggedIn(String sessionId, String username, Long userId) {
         SessionInfo info = activeSessions.get(sessionId);
         if (info != null) {
@@ -83,7 +105,10 @@ public class OnlineUserListener implements HttpSessionListener {
         }
     }
 
-    // 用户注销时调用
+    /**
+     * 用户登出时调用
+     * @param sessionId sessionId
+     */
     public static void userLoggedOut(String sessionId) {
         SessionInfo info = activeSessions.get(sessionId);
         if(info!=null && info.isLoggedIn()){
@@ -98,6 +123,11 @@ public class OnlineUserListener implements HttpSessionListener {
                     ", Total sessions: " + activeSessions.size());
         }
     }
+
+    /**
+     * 更新访问时间
+     * @param sessionId sessionId
+     */
     public static void updateAccessTime(String sessionId) {
         SessionInfo info = activeSessions.get(sessionId);
         if (info != null) {
@@ -105,14 +135,26 @@ public class OnlineUserListener implements HttpSessionListener {
         }
     }
 
+    /**
+     * 获取当前在线用户数
+     * @return 在线用户数
+     */
     public static int getOnlineUserCount() {
         return onlineUserCount.get();
     }
 
+    /**
+     * 获取当前激活的会话数
+     * @return 激活的会话数
+     */
     public static int getActiveSessionCount() {
         return activeSessions.size();
     }
 
+    /**
+     * 获取会话统计信息
+     * @return 会话统计信息
+     */
     public static Map<String,Object> getSessionStats(){
         Map<String,Object> stats = new HashMap<>();
         stats.put("onlineUserCount",onlineUserCount.get());
@@ -133,6 +175,11 @@ public class OnlineUserListener implements HttpSessionListener {
         return stats;
     }
 
+    /**
+     * 清理过期的访客会话
+     * @param maxIdleTime 最大空闲时间
+     * @return 删除的会话数
+     */
     public static int cleanupExpiredGuestSessions(long maxIdleTime){
         int removedCount = 0;
         long currentTime = System.currentTimeMillis();

@@ -5,6 +5,9 @@ import com.exdemix.backend.entity.CartItem;
 
 import java.util.List;
 
+/**
+ * 购物车项数据访问接口
+ */
 public interface CartItemDAO {
     List<CartItem> findByUserId(Long userId);
     CartItem findByUserIdAndProductId(Long userId, Long productId);

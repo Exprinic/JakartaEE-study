@@ -6,7 +6,15 @@ import com.exdemix.backend.entity.vo.ProductListResponseVO;
 
 import java.util.List;
 
+/**
+ * 产品相关类转换器
+ */
 public class ProductConverter {
+    /**
+     * 将产品实体转换为产品响应视图对象
+     * @param product 产品实体
+     * @return 产品响应视图对象
+     */
     public static ProductResponseVO toProductVO(Product product){
         if (product!=null) {
             return ProductResponseVO.builder()
@@ -20,7 +28,12 @@ public class ProductConverter {
             return null;
         }
     }
-
+    /**
+     * 将产品响应视图对象列表转换为产品列表响应视图对象
+     * @param productList 产品响应视图对象列表
+     * @param message 响应消息
+     * @return 产品列表响应视图对象
+     */
     public static ProductListResponseVO toProductListVO(List<ProductResponseVO> productList, String message){
         if(productList!=null){
             return ProductListResponseVO.builder()
@@ -30,7 +43,12 @@ public class ProductConverter {
         }
         return null;
     }
-
+    /**
+     * 将产品实体列表转换为产品列表响应视图对象
+     * @param productList 产品实体列表
+     * @param message 响应消息
+     * @return 产品列表响应视图对象
+     */
     public static ProductListResponseVO ListToProductListVO(List<Product> productList, String message){
         if(productList!=null){
             return ProductListResponseVO.builder()

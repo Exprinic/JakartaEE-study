@@ -49,8 +49,8 @@ export const onlineUserStore = defineStore(
         }
 
         // 手动更新一次
-        function updateOnce() {
-            fetchOnlineUsers();
+        async function updateOnce() {
+            await fetchOnlineUsers();
         }
 
         return {

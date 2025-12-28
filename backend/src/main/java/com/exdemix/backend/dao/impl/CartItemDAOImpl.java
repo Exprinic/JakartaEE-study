@@ -4,22 +4,29 @@ package com.exdemix.backend.dao.impl;
 import com.exdemix.backend.dao.CartItemDAO;
 import com.exdemix.backend.entity.CartItem;
 import com.exdemix.backend.entity.Product;
-import com.exdemix.backend.util.DatabaseUtil;
+import com.exdemix.backend.util.ConnectionPool;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-
+/**
+ * 购物车项数据访问对象实现类
+ */
 @Slf4j
 public class CartItemDAOImpl implements CartItemDAO {
     
+    /**
+     * 根据用户ID查找购物车项
+     * @param userId 用户ID
+     * @return 购物车项列表
+     */
     @Override
     public List<CartItem> findByUserId(Long userId) {
         List<CartItem> cartItems = new ArrayList<>();
         String sql = "SELECT cart_items.product_id,cart_items.quantity,products.name,products.price,products.image_url FROM cart_items,products WHERE user_id = ? AND cart_items.product_id = products.id";
         
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setLong(1, userId);
@@ -41,12 +48,17 @@ public class CartItemDAOImpl implements CartItemDAO {
         }
         return cartItems;
     }
-    
+    /**
+     * 根据用户ID和产品ID查找购物车项
+     * @param userId 用户ID
+     * @param productId 产品ID
+     * @return 购物车项
+     */
     @Override
     public CartItem findByUserIdAndProductId(Long userId, Long productId) {
         String sql = "SELECT cart_items.product_id,cart_items.quantity,products.name,products.price,products.image_url FROM cart_items,products WHERE user_id = ? AND product_id = ? AND cart_items.product_id = products.id";
         
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setLong(1, userId);
@@ -68,11 +80,16 @@ public class CartItemDAOImpl implements CartItemDAO {
         return null;
     }
     
+    /**
+     * 保存购物车项
+     * @param cartItem 购物车项
+     * @param userId 用户ID
+     */
     @Override
     public void save(CartItem cartItem, Long userId) {
         String sql = "INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?)";
         
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setLong(1, userId);
@@ -84,12 +101,17 @@ public class CartItemDAOImpl implements CartItemDAO {
             log.error("Error saving cart item: {}", cartItem, e);
         }
     }
-
+    /**
+     * 更新购物车项数量
+     * @param userId 用户ID
+     * @param productId 产品ID
+     * @param quantity 数量
+     */
     @Override
     public void updateQuantity(Long userId, Long productId, Integer quantity) {
         String sql = "UPDATE cart_items SET quantity = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND product_id = ?";
         
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setInt(1, quantity);
@@ -101,12 +123,17 @@ public class CartItemDAOImpl implements CartItemDAO {
             log.error("Error updating cart item quantity for user ID: {} and product ID: {}", userId, productId, e);
         }
     }
-    
+
+    /**
+     * 删除购物车项
+     * @param userId 用户ID
+     * @param productId 产品ID
+     */
     @Override
     public void deleteByUserIdAndProductId(Long userId, Long productId) {
         String sql = "DELETE FROM cart_items WHERE user_id = ? AND product_id = ?";
         
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setLong(1, userId);
@@ -118,10 +145,14 @@ public class CartItemDAOImpl implements CartItemDAO {
         }
     }
 
+    /**
+     * 删除用户购物车项
+     * @param userId 用户ID
+     */
     @Override
     public void deleteByUserId(Long userId) {
         String sql = "DELETE FROM cart_items WHERE user_id = ?";
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, userId);
@@ -132,11 +163,15 @@ public class CartItemDAOImpl implements CartItemDAO {
         }
     }
 
+    /**
+     * 清空购物车
+     * @param userId 用户ID
+     */
     @Override
     public void clearCart(Long userId) {
         String sql = "DELETE FROM cart_items WHERE user_id = ?";
         
-        try (Connection conn = DatabaseUtil.getConnection();
+        try (Connection conn = ConnectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
             stmt.setLong(1, userId);

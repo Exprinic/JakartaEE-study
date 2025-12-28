@@ -5,6 +5,9 @@ import lombok.Data;
 
 import java.util.List;
 
+/**
+ * 购物车实体类
+ */
 @Data
 @Builder
 public class Cart {

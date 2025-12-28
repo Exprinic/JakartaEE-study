@@ -10,6 +10,14 @@ export const cartStore = defineStore(
         const cart = ref(JSON.parse(localStorage.getItem('cart')) || [])
         const useUserStore = userStore()
         let syncInterval = null
+        // 购物车总价计算
+        const totalPrice = computed(() => {
+            return cart.value.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        });
+        //商品数量计算
+        const totalItems = computed(() => {
+            return cart.value.reduce((sum, item) => sum + item.quantity, 0);
+        });
 
         function startSyncInterval() {
             if (syncInterval) {
@@ -52,7 +60,7 @@ export const cartStore = defineStore(
             }
         }
 
-        // 定期同步购物车数据（可选：可以设置定时器定期同步）
+        // 定期同步购物车数据
         async function syncCart() {
             await loadCart();
             localStorage.setItem('cart', JSON.stringify(cart.value));
@@ -78,6 +86,7 @@ export const cartStore = defineStore(
                     });
                 } catch (error) {
                     console.error('Failed to add to cart:', error);
+                    // 显示错误消息
                     const useNotificationStore = notificationStore();
                     useNotificationStore.addNotification({
                         type: 'error',
@@ -114,7 +123,6 @@ export const cartStore = defineStore(
                     const response = await cartAPI.removeCart({
                         productId: productId
                     });
-                    // 同步服务器返回的最新购物车数据
                     cart.value = response.cartItemList || [];
                     localStorage.setItem('cart', JSON.stringify(cart.value));
                 } catch (error) {
@@ -153,25 +161,16 @@ export const cartStore = defineStore(
             }
         }
 
-        const totalPrice = computed(() => {
-            return cart.value.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        });
-
-        // 修改：添加商品数量计算
-        const totalItems = computed(() => {
-            return cart.value.reduce((sum, item) => sum + item.quantity, 0);
-        });
 
         // 更新商品数量
         async function updateItemQuantity(productId, quantity) {
             if (useUserStore.isLogin) {
                 try {
-                    // 发送更新请求到服务器（需要后端支持更新数量的API）
                     const response = await cartAPI.updateCart({
                         productId: productId,
                         quantity: quantity
                     });
-                    // 同步服务器返回的最新购物车数据
+
                     cart.value = response.cartItemList || [];
                     localStorage.setItem('cart', JSON.stringify(cart.value));
                 } catch (error) {
@@ -192,7 +191,6 @@ export const cartStore = defineStore(
             }
         }
 
-        // 添加缺失的 getCart 方法
         async function getCart() {
             return cart.value;
         }

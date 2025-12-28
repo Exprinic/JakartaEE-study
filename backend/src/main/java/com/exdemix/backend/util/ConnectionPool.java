@@ -6,11 +6,19 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Properties;
 
+/**
+ * 连接池管理
+ */
 public class ConnectionPool {
+    /**
+     * 数据库连接池
+     */
     private static HikariDataSource dataSource;
-    
+
     static {
         try {
             Properties props = new Properties();
@@ -43,8 +51,13 @@ public class ConnectionPool {
     public static DataSource getDataSource() {
         return dataSource;
     }
-    
-    public static java.sql.Connection getConnection() throws java.sql.SQLException {
+
+    /**
+     * 获取数据库连接
+     * @return 数据库连接
+     * @throws SQLException 数据库连接获取失败
+     */
+    public static Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }
 }

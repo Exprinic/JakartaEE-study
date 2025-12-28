@@ -5,6 +5,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 商品实体类
+ */
 @Data
 @Builder
 @NoArgsConstructor

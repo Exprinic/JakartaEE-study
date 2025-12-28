@@ -10,12 +10,26 @@ import com.exdemix.backend.service.ProductService;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 商品服务实现类
+ */
 public class ProductServiceImpl implements ProductService {
+    /**
+     * 商品数据访问对象
+     */
     private final ProductDAO productDAO;
+
+    /**
+     * 商品服务实现类构造函数
+     */
     public ProductServiceImpl() {
         this.productDAO = new ProductDAOImpl();
     }
 
+    /**
+     * 获取所有商品
+     * @return 商品列表
+     */
     @Override
     public ProductListResponseVO getAllProducts() {
         List<Product> productList = productDAO.getAllProducts();

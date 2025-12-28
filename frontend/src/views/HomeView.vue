@@ -3,7 +3,7 @@ import {storeToRefs} from "pinia";
 import {userStore} from "../stores/userStore.js";
 import {productStore} from "../stores/productStore.js";
 import {onMounted} from "vue";
-import {cartStore} from "../stores/cartStore.js"; // 添加导入
+import {cartStore} from "../stores/cartStore.js";
 
 const useProductStore = productStore()
 //show products
@@ -14,7 +14,6 @@ onMounted(() => {
     useProductStore.getProducts()
 })
 
-// 修改 handleClick 函数，接收 product 参数
 const handleClick = (product) => {
   console.log('add to cart')
   const useCartStore = cartStore();
@@ -38,7 +37,6 @@ const handleClick = (product) => {
           <div class="product-name">商品名称：{{ product.name }}</div>
           <div class="product-price">价格： {{ product.price }}</div>
           <p class="product-description">{{ product.description }}</p>
-          <!-- 传递 product 参数 -->
           <div class="button-container">
             <button class="add-to-cart" @click="handleClick(product)">添加进入购物车</button>
           </div>
@@ -155,7 +153,6 @@ const handleClick = (product) => {
   transform: translateY(-1px);
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .product-container {
     flex-direction: column;

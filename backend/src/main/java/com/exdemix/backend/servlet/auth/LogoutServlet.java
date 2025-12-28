@@ -17,14 +17,32 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
+/**
+ * 登出控制器
+ */
 @Slf4j
 @WebServlet("/api/auth/logout")
 public class LogoutServlet extends HttpServlet {
+    /**
+     * 认证服务
+     */
     private AuthService authService;
+
+    /**
+     * 登出控制器初始化
+     */
     @Override
     public void init() {
         authService = new AuthServiceImpl();
     }
+
+    /**
+     * 登出Post
+     * @param req 请求
+     * @param resp 响应
+     * @throws ServletException Servlet异常
+     * @throws IOException IO异常
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {

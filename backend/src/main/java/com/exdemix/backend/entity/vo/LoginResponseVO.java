@@ -5,6 +5,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * 登录响应数据
+ */
 @Data
 @Builder
 public class LoginResponseVO {

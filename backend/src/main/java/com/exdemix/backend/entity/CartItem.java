@@ -3,6 +3,9 @@ package com.exdemix.backend.entity;
 import lombok.Builder;
 import lombok.Data;
 
+/**
+ * 购物车项实体类
+ */
 @Data
 @Builder
 public class CartItem {

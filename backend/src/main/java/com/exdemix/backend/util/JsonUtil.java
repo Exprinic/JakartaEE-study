@@ -1,7 +1,6 @@
 // utils/JsonUtil.java
 package com.exdemix.backend.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -14,9 +13,13 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+/**
+ * JSON  工具类
+ */
 public class JsonUtil {
-    
-
+    /**
+     * ObjectMapper 用于 JSON 序列化和反序列化
+     */
     private static final ObjectMapper objectMapper;
     
     static {
@@ -25,8 +28,15 @@ public class JsonUtil {
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
     }
-    
-    // 从请求体读取 JSON 并反序列化为对象
+
+    /**
+     * 从请求中读取 JSON 数据
+     * @param request 请求
+     * @param clazz 目标对象类
+     * @return 目标对象
+     * @param <T> 目标对象类型
+     * @throws IOException 读取请求体时发生的异常
+     */
     public static <T> T readJson(HttpServletRequest request, Class<T> clazz) 
             throws IOException {
         StringBuilder jsonBody = new StringBuilder();
@@ -39,8 +49,13 @@ public class JsonUtil {
         
         return objectMapper.readValue(jsonBody.toString(), clazz);
     }
-    
-    // 将对象序列化为 JSON 并写入响应
+
+    /**
+     * 将对象写入响应
+     * @param response 响应
+     * @param obj 要写入的响应对象
+     * @throws IOException 写入响应时发生的异常
+     */
     public static void writeJson(HttpServletResponse response, Object obj) 
             throws IOException {
         response.setContentType("application/json");
@@ -52,8 +67,14 @@ public class JsonUtil {
             writer.flush();
         }
     }
-    
-    // 通用的成功响应方法
+
+    /**
+     * 响应成功
+     * @param response 响应
+     * @param data 数据
+     * @param message 消息
+     * @throws IOException 响应时发生的异常
+     */
     public static void writeSuccess(HttpServletResponse response, Object data, String message) 
             throws IOException {
         ApiResponse<Object> apiResponse = new ApiResponse<>(
@@ -64,8 +85,14 @@ public class JsonUtil {
         );
         writeJson(response, apiResponse);
     }
-    
-    // 通用的错误响应方法
+
+    /**
+     * 响应错误
+     * @param response 响应
+     * @param code 错误码
+     * @param message 错误消息
+     * @throws IOException 响应时发生的异常
+     */
     public static void writeError(HttpServletResponse response, int code, String message) 
             throws IOException {
         ApiResponse<Void> apiResponse = new ApiResponse<>(
@@ -76,8 +103,11 @@ public class JsonUtil {
         );
         writeJson(response, apiResponse);
     }
-    
-    // 通用的响应数据模型
+
+    /**
+     * API 响应对象
+     * @param <T> 数据类型
+     */
     @Data
     public static class ApiResponse<T> {
         private int code;
